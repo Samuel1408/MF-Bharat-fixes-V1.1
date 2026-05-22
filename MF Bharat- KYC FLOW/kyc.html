@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete KYC — MF Bharat</title>
+  <meta name="description" content="Complete your MF Bharat KYC online in 60 seconds.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:          #07122B;
+      --orange:        #F97316;
+      --orange-light:  rgba(249,115,22,0.08);
+      --orange-border: rgba(249,115,22,0.25);
+      --green:         #22C55E;
+      --green-light:   rgba(34,197,94,0.10);
+      --page-bg:       #F4F6FB;
+      --white:         #FFFFFF;
+      --border:        #E2E8F0;
+      --text:          #0F1D3E;
+      --muted:         #64748B;
+      --hint:          #94A3B8;
+      --red:           #DC2626;
+      --wa:            #25D366;
+      --sb-w:          256px;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════
+       SHELL
+    ══════════════════════════════════════ */
+    .kyc-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════
+       SIDEBAR
+    ══════════════════════════════════════ */
+    .kyc-sidebar {
+      width: var(--sb-w);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      z-index: 200;
+      border-right: 1px solid #E2E8F0;
+      overflow: hidden;
+      transition: background 0.25s, border-color 0.25s;
+    }
+
+    .kyc-sb-logo {
+      padding: 22px 20px 20px;
+      border-bottom: 1px solid #E2E8F0;
+      flex-shrink: 0;
+    }
+    .kyc-sb-logo a { display: block; text-decoration: none; line-height: 0; }
+    .kyc-sb-logo img { height: 28px; width: auto; display: block; }
+    .kyc-sb-logo .kyc-sb-logo-light { display: block; }
+    .kyc-sb-logo .kyc-sb-logo-dark  { display: none;  }
+    [data-theme="dark"] .kyc-sb-logo .kyc-sb-logo-light { display: none;  }
+    [data-theme="dark"] .kyc-sb-logo .kyc-sb-logo-dark  { display: block; }
+
+    .kyc-sb-heading {
+      padding: 18px 20px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      flex-shrink: 0;
+    }
+
+    .kyc-sb-steps {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 12px;
+      scrollbar-width: none;
+    }
+    .kyc-sb-steps::-webkit-scrollbar { display: none; }
+
+    .kyc-sb-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      margin-bottom: 2px;
+      cursor: default;
+      user-select: none;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .kyc-sb-item.ss-active  { background: rgba(249,115,22,0.09); }
+    .kyc-sb-item.ss-future  { opacity: 0.42; }
+    .kyc-sb-item.ss-done    { opacity: 0.65; }
+
+    .kyc-sb-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      background: #F1F5F9;
+      color: #64748B;
+      transition: background 0.2s, color 0.2s;
+    }
+    .ss-active .kyc-sb-icon { background: rgba(249,115,22,0.12); color: #F97316; }
+    .ss-done   .kyc-sb-icon { background: rgba(34,197,94,0.10);  color: #22C55E; }
+    .kyc-sb-icon svg { display: block; flex-shrink: 0; }
+
+    .kyc-sb-text { flex: 1; min-width: 0; }
+    .kyc-sb-name {
+      display: block; font-size: 12.5px; font-weight: 600;
+      color: #334155;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kyc-sb-sub {
+      display: block; font-size: 10.5px;
+      color: #94A3B8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .ss-active .kyc-sb-name { color: #F97316; }
+    .ss-active .kyc-sb-sub  { color: rgba(249,115,22,0.6); }
+    .ss-done   .kyc-sb-name { color: #64748B; }
+
+    .kyc-sb-badge {
+      width: 19px; height: 19px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9.5px; font-weight: 700; flex-shrink: 0;
+      background: #E2E8F0; color: #94A3B8;
+    }
+    .ss-active .kyc-sb-badge { background: #F97316; color: #fff; }
+    .ss-done   .kyc-sb-badge { background: rgba(34,197,94,0.15); color: #16A34A; }
+
+    .kyc-sb-bottom {
+      flex-shrink: 0;
+      padding: 10px 10px 14px;
+      border-top: 1px solid #E2E8F0;
+    }
+    .kyc-sb-action {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 500;
+      color: #64748B;
+      cursor: pointer; border: none; background: none;
+      transition: background 0.15s, color 0.15s;
+      width: 100%; text-align: left; text-decoration: none;
+      margin-bottom: 2px;
+    }
+    .kyc-sb-action:hover { background: #F1F5F9; color: #0F1D3E; }
+    .kyc-sb-exit:hover   { background: rgba(220,38,38,0.07); color: #DC2626; }
+
+    .kyc-sb-action-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: #F1F5F9;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 13px;
+    }
+
+    /* ── SIDEBAR dark mode ── */
+    [data-theme="dark"] .kyc-sidebar           { background: #07122B; border-color: rgba(255,255,255,0.06); }
+    [data-theme="dark"] .kyc-sb-logo           { border-color: rgba(255,255,255,0.07); }
+    [data-theme="dark"] .kyc-sb-heading        { color: rgba(255,255,255,0.22); }
+    [data-theme="dark"] .kyc-sb-icon           { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.45); }
+    [data-theme="dark"] .ss-active .kyc-sb-icon{ background: rgba(249,115,22,0.16); color: #F97316; }
+    [data-theme="dark"] .ss-done   .kyc-sb-icon{ background: rgba(34,197,94,0.12);  color: #22C55E; }
+    [data-theme="dark"] .kyc-sb-name           { color: rgba(255,255,255,0.6); }
+    [data-theme="dark"] .kyc-sb-sub            { color: rgba(255,255,255,0.22); }
+    [data-theme="dark"] .ss-active .kyc-sb-name{ color: #F97316; }
+    [data-theme="dark"] .ss-active .kyc-sb-sub { color: rgba(249,115,22,0.5); }
+    [data-theme="dark"] .ss-done   .kyc-sb-name{ color: rgba(255,255,255,0.42); }
+    [data-theme="dark"] .kyc-sb-badge          { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.3); }
+    [data-theme="dark"] .ss-active .kyc-sb-badge{ background: #F97316; color: #fff; }
+    [data-theme="dark"] .ss-done   .kyc-sb-badge{ background: rgba(34,197,94,0.18); color: #22C55E; }
+    [data-theme="dark"] .kyc-sb-bottom         { border-color: rgba(255,255,255,0.07); }
+    [data-theme="dark"] .kyc-sb-action         { color: rgba(255,255,255,0.38); }
+    [data-theme="dark"] .kyc-sb-action:hover   { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.65); }
+    [data-theme="dark"] .kyc-sb-exit:hover     { background: rgba(220,38,38,0.09); color: #f87171; }
+    [data-theme="dark"] .kyc-sb-action-icon    { background: rgba(255,255,255,0.06); }
+
+    /* ══════════════════════════════════════
+       MAIN AREA
+    ══════════════════════════════════════ */
+    .kyc-main {
+      margin-left: var(--sb-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    /* ── Session banner ── */
+    .kyc-session-banner {
+      background: linear-gradient(90deg, rgba(34,197,94,0.12), rgba(34,197,94,0.06));
+      border-bottom: 1px solid rgba(34,197,94,0.2);
+      padding: 10px 32px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #16A34A;
+      flex-shrink: 0;
+    }
+    .kyc-session-banner-icon { font-size: 15px; flex-shrink: 0; }
+    .kyc-session-banner-text { flex: 1; font-weight: 500; }
+    .kyc-session-fresh-btn {
+      background: transparent;
+      border: 1px solid rgba(22,163,74,0.35);
+      border-radius: 6px;
+      color: #16A34A;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .kyc-session-fresh-btn:hover { background: rgba(34,197,94,0.10); }
+    [data-theme="dark"] .kyc-session-banner { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.15); }
+    [data-theme="dark"] .kyc-session-fresh-btn { border-color: rgba(34,197,94,0.25); }
+    @media (max-width:768px){
+      .kyc-session-banner { padding: 10px 16px; }
+    }
+
+    /* ── Slim Topbar ── */
+    .kyc-topbar {
+      height: 60px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky; top: 0; z-index: 40;
+      flex-shrink: 0;
+      gap: 16px;
+    }
+
+    .kyc-topbar-logo { display: none; }
+    .kyc-logo-light  { display: block; }
+    .kyc-logo-dark   { display: none;  }
+    [data-theme="dark"] .kyc-logo-light { display: none;  }
+    [data-theme="dark"] .kyc-logo-dark  { display: block; }
+
+    .kyc-topbar-center {
+      flex: 1;
+      display: flex; flex-direction: column; justify-content: center; gap: 1px;
+      min-width: 0;
+    }
+    .kyc-topbar-title {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kyc-topbar-sub {
+      font-size: 11px; color: var(--muted); line-height: 1;
+    }
+
+    .kyc-topbar-right {
+      display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    }
+    .kyc-topbar-prog-wrap {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .kyc-topbar-prog-track {
+      width: 96px; height: 5px;
+      background: var(--border); border-radius: 99px; overflow: hidden;
+    }
+    .kyc-topbar-prog-fill {
+      height: 100%; background: var(--orange); border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .kyc-topbar-pct {
+      font-size: 12px; font-weight: 700; color: var(--orange);
+      min-width: 30px; text-align: right;
+    }
+
+    .kyc-theme-mob {
+      display: none;
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--white); cursor: pointer;
+      align-items: center; justify-content: center; font-size: 15px;
+    }
+    .kyc-theme-mob:hover { background: var(--page-bg); }
+
+    .kyc-mob-exit {
+      display: none;
+      font-size: 12px; font-weight: 600; color: var(--red);
+      text-decoration: none; white-space: nowrap;
+      background: none; border: none; cursor: pointer; font-family: inherit;
+    }
+
+    /* ── Content ── */
+    .kyc-content {
+      flex: 1;
+      padding: 52px 80px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    /* ── Card ── */
+    .kyc-card {
+      width: 100%;
+      max-width: 560px;
+      min-width: 0;
+      background: transparent;
+      border-radius: 0;
+      border: none;
+      padding: 0;
+      box-shadow: none;
+      animation: kycSlideUp 0.28s ease both;
+    }
+    @keyframes kycSlideUp {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes kycSpin { to { transform:rotate(360deg); } }
+    @keyframes kycPop {
+      0%   { transform:scale(0) rotate(-20deg); opacity:0; }
+      70%  { transform:scale(1.15) rotate(3deg); opacity:1; }
+      100% { transform:scale(1) rotate(0); opacity:1; }
+    }
+
+    .kyc-card-progress { display: none !important; }
+
+    .kyc-step { display: none; }
+    .kyc-step.active { display: block; }
+
+    /* ── Typography ── */
+    .kyc-eyebrow {
+      font-size: 11px; font-weight: 700; color: var(--orange);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .kyc-eyebrow::before {
+      content: ''; display: block; width: 20px; height: 2px;
+      background: var(--orange); border-radius: 2px;
+    }
+    .kyc-h1 {
+      font-size: 26px; font-weight: 800; color: var(--text);
+      line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .kyc-sub {
+      font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 28px;
+    }
+
+    /* ── Form Elements ── */
+    .kyc-field { margin-bottom: 16px; }
+    .kyc-label {
+      display: block; font-size: 11px; font-weight: 700;
+      color: var(--hint); text-transform: uppercase;
+      letter-spacing: 0.07em; margin-bottom: 6px;
+    }
+    .kyc-input, .kyc-select {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 15px; color: var(--text); background: var(--white);
+      outline: none; font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .kyc-input:focus, .kyc-select:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 4px rgba(249,115,22,0.10);
+    }
+    .kyc-input::placeholder { color: #CBD5E1; }
+    .kyc-prefix-row { display: flex; gap: 8px; width: 100%; }
+    .kyc-prefix-row .kyc-input { flex: 1; min-width: 0; }
+    .kyc-prefix {
+      padding: 13px 14px; background: var(--white);
+      border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 14px; color: var(--muted); white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── Buttons ── */
+    .kyc-btn {
+      width: 100%; padding: 15px 20px; border: none; border-radius: 14px;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      font-family: inherit; margin-bottom: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .kyc-btn:active { transform: scale(0.98); }
+    .kyc-btn-primary { background: var(--orange); color: #fff; }
+    .kyc-btn-primary:hover { opacity: 0.88; }
+    .kyc-btn-ghost { background: transparent; color: var(--hint); font-size: 14px; padding: 12px; }
+    .kyc-btn-green { background: var(--green); color: #fff; }
+    .kyc-btn-wa { background: var(--wa); color: #fff; font-size: 15px; }
+    .kyc-btn-outline {
+      background: var(--white); border: 1.5px solid var(--border);
+      color: var(--text); font-size: 15px; font-weight: 600;
+    }
+    .kyc-btn-red { background: var(--red); color: #fff; }
+
+    /* ── OTP ── */
+    .kyc-otp-row { display: flex; gap: 8px; margin-bottom: 12px; width: 100%; }
+    .kyc-otp-input {
+      flex: 1 1 0; min-width: 0; width: 0;
+      height: 52px; text-align: center;
+      font-size: 20px; font-weight: 700;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      background: var(--white); color: var(--text);
+      outline: none; font-family: inherit; padding: 0;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .kyc-otp-input.filled { border-color: var(--orange); background: var(--orange-light); }
+    .kyc-otp-input:focus  { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,0.12); }
+
+    /* OTP resend button */
+    .kyc-otp-resend {
+      background: transparent; border: none;
+      color: var(--orange); font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: inherit; padding: 0;
+      transition: opacity 0.2s;
+    }
+    .kyc-otp-resend:disabled { color: var(--hint); cursor: default; opacity: 0.7; }
+
+    /* ── Inner card ── */
+    .kyc-inner-card {
+      background: #F8FAFC; border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 12px;
+      transition: border-color 0.3s; overflow: hidden;
+      width: 100%; box-sizing: border-box;
+    }
+    .kyc-inner-card.success { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.03); }
+
+    /* ── Consent ── */
+    .kyc-consent {
+      border-radius: 12px; padding: 14px;
+      display: flex; gap: 10px; align-items: flex-start;
+      margin-bottom: 12px; cursor: pointer;
+    }
+    .kyc-consent input[type=checkbox] { margin-top:3px; flex-shrink:0; accent-color: var(--orange); width:16px; height:16px; }
+    .kyc-consent span { font-size:13px; color:var(--muted); line-height:1.6; }
+    .kyc-consent-plain  { background: #F8FAFC; border: 1px solid var(--border); }
+    .kyc-consent-orange { background: var(--orange-light); border: 1px solid var(--orange-border); }
+    .kyc-consent-orange span { color: var(--text); }
+
+    /* ── Nominee opt-out confirmation ── */
+    .kyc-optout-confirm {
+      display: none;
+      background: rgba(220,38,38,0.06);
+      border: 1px solid rgba(220,38,38,0.2);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .kyc-optout-confirm.visible { display: block; }
+    .kyc-optout-confirm label {
+      display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    }
+    .kyc-optout-confirm input[type=checkbox] {
+      margin-top: 3px; flex-shrink: 0; accent-color: var(--red); width: 16px; height: 16px;
+    }
+    .kyc-optout-confirm span { font-size: 13px; color: #DC2626; line-height: 1.6; font-weight: 500; }
+
+    /* ── Verify animation ── */
+    .kyc-spinner {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 4px solid rgba(249,115,22,0.15); border-top-color: var(--orange);
+      animation: kycSpin 0.85s linear infinite;
+      margin: 0 auto 20px;
+    }
+    .kyc-big-check {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--green-light); border: 2px solid rgba(34,197,94,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: var(--green); margin: 0 auto 20px;
+    }
+    .kyc-verify-item {
+      opacity:0; transform:translateY(8px);
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    .kyc-verify-item.item-visible { opacity:1; transform:translateY(0); }
+
+    /* ── Camera ── */
+    .kyc-cam-wrap {
+      width: 100%; aspect-ratio: 4/3; border-radius: 16px;
+      overflow: hidden; background: #0A1628;
+      border: 2px solid var(--border); position: relative;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; transition: border-color 0.3s;
+    }
+    .kyc-cam-wrap.has-photo { border-color: rgba(34,197,94,0.5); }
+    .kyc-oval-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kyc-oval {
+      width: 145px; height: 185px;
+      border: 3px dashed rgba(249,115,22,0.9);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);
+    }
+    .kyc-tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .kyc-tip {
+      padding: 8px 12px; background: #F8FAFC;
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 12px; color: var(--muted);
+      display: flex; gap: 6px; align-items: center;
+    }
+    .kyc-tip span:first-child { color: var(--orange); font-weight: 700; }
+
+    /* ── Success ── */
+    .kyc-xl-check {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: var(--green-light); border: 3px solid rgba(34,197,94,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; color: var(--green); margin: 0 auto 24px;
+      animation: kycPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    .kyc-info-box {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: var(--orange-light); border: 1px solid var(--orange-border);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+      font-size: 13px; color: #92400E; line-height: 1.6;
+    }
+    .kyc-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 16px 0; color: var(--hint); font-size: 13px;
+    }
+    .kyc-divider::before, .kyc-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Store buttons ── */
+    .kyc-store-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .kyc-store-btn {
+      flex: 1; min-width: 140px; display: flex; align-items: center; gap: 12px;
+      padding: 13px 16px; background: var(--white);
+      border: 1.5px solid var(--border); border-radius: 14px;
+      text-decoration: none; color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .kyc-store-btn:hover { border-color: #94A3B8; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .kyc-store-btn:active { transform: scale(0.98); }
+    .kyc-store-icon-wrap {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .kyc-store-icon-wrap.play  { background: #fff; border: 1px solid #E2E8F0; }
+    .kyc-store-icon-wrap.apple { background: #000; }
+    .kyc-store-icon-wrap svg { display: block; }
+    .kyc-store-label { font-size: 10px; color: var(--hint); display: block; margin-bottom: 1px; letter-spacing: 0.02em; }
+    .kyc-store-name  { font-size: 14px; font-weight: 700; display: block; color: var(--text); }
+
+    /* ── Pills ── */
+    .kyc-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .kyc-pill {
+      padding: 6px 14px; border-radius: 99px;
+      background: var(--green-light); border: 1px solid rgba(34,197,94,0.2);
+      color: #16A34A; font-size: 12px; font-weight: 600;
+    }
+
+    /* ── Bank card ── */
+    .kyc-bank-logo {
+      width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      background: #fff; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; padding: 6px;
+    }
+    .kyc-bank-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    /* ── Manual bank form ── */
+    .kyc-manual-bank-toggle {
+      display: inline-block;
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      text-decoration: underline; text-underline-offset: 3px;
+      cursor: pointer; background: none; border: none;
+      font-family: inherit; padding: 0; margin-bottom: 16px;
+      transition: color 0.15s;
+    }
+    .kyc-manual-bank-toggle:hover { color: var(--orange); }
+    .kyc-manual-bank-form {
+      display: none;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .kyc-manual-bank-form.visible { display: block; }
+    .kyc-manual-bank-form .kyc-label { margin-bottom: 6px; }
+
+    /* ── Inline field errors ── */
+    .kyc-field-error {
+      font-size: 12px; color: var(--red); margin-top: 6px;
+      display: none; font-weight: 500;
+      animation: kycSlideUp 0.18s ease both;
+    }
+    .kyc-field-error.visible { display: block; }
+    .kyc-input-error {
+      border-color: var(--red) !important;
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.10) !important;
+    }
+    /* Global inline error banner */
+    .kyc-form-error {
+      background: rgba(220,38,38,0.07);
+      border: 1px solid rgba(220,38,38,0.2);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px; color: var(--red); font-weight: 500;
+      margin-bottom: 12px;
+      display: none;
+      animation: kycSlideUp 0.18s ease both;
+    }
+    .kyc-form-error.visible { display: flex; gap: 8px; align-items: center; }
+
+    /* ── Camera fallback panel ── */
+    .kyc-cam-fallback {
+      display: none;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .kyc-cam-fallback.visible { display: block; }
+    .kyc-cam-fallback-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .kyc-cam-fallback-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.6; }
+    .kyc-cam-fallback .kyc-btn { margin-bottom: 10px; }
+    .kyc-cam-fallback-note { font-size: 12px; color: var(--hint); margin-top: 6px; line-height: 1.5; }
+    [data-theme="dark"] .kyc-cam-fallback { background: #07122B; border-color: rgba(255,255,255,0.08); }
+
+    /* ── Camera desktop alt links ── */
+    .kyc-cam-alt-links {
+      display: flex; justify-content: center; gap: 16px;
+      margin-top: 4px; margin-bottom: 4px;
+    }
+    .kyc-cam-alt-link {
+      font-size: 12.5px; color: var(--muted); text-decoration: underline;
+      text-underline-offset: 3px; background: none; border: none;
+      cursor: pointer; font-family: inherit; padding: 0;
+      transition: color 0.15s;
+    }
+    .kyc-cam-alt-link:hover { color: var(--orange); }
+
+    /* ── Misc ── */
+    .kyc-hr { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ── Exit dialog overlay ── */
+    .kyc-dialog-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(7,18,43,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .kyc-dialog-overlay.visible { display: flex; }
+    .kyc-dialog {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 80px rgba(7,18,43,0.22);
+      animation: kycSlideUp 0.22s ease both;
+    }
+    .kyc-dialog-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .kyc-dialog h2 {
+      font-size: 18px; font-weight: 800; color: var(--text);
+      margin-bottom: 8px; letter-spacing: -0.02em;
+    }
+    .kyc-dialog p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 22px; }
+    .kyc-dialog-btns { display: flex; gap: 10px; }
+    .kyc-dialog-btns button { flex: 1; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; border: none; transition: opacity 0.15s, transform 0.1s; }
+    .kyc-dialog-btns button:active { transform: scale(0.98); }
+    .kyc-dialog-cancel { background: #F1F5F9; color: var(--text); }
+    .kyc-dialog-cancel:hover { background: var(--border); }
+    .kyc-dialog-exit-btn { background: var(--red); color: #fff; }
+    .kyc-dialog-exit-btn:hover { opacity: 0.88; }
+    [data-theme="dark"] .kyc-dialog { background: #0F1D3E; }
+    [data-theme="dark"] .kyc-dialog h2 { color: #F1F5F9; }
+    [data-theme="dark"] .kyc-dialog-cancel { background: rgba(255,255,255,0.06); color: #F1F5F9; }
+
+
+    /* ══════════════════════════════════════
+       DARK MODE
+    ══════════════════════════════════════ */
+    [data-theme="dark"] body { background: #0B1831; }
+    [data-theme="dark"] .kyc-topbar { background: #0F1D3E; border-color: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-topbar-title { color: #F1F5F9; }
+    [data-theme="dark"] .kyc-topbar-sub   { color: #94A3B8; }
+    [data-theme="dark"] .kyc-topbar-prog-track { background: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-theme-mob { background: #0F1D3E; border-color: rgba(255,255,255,0.1); color: #F1F5F9; }
+    [data-theme="dark"] .kyc-theme-mob:hover { background: #07122B; }
+    [data-theme="dark"] .kyc-mob-exit { color: #f87171; }
+    [data-theme="dark"] .kyc-card { background: transparent; border: none; box-shadow: none; }
+    [data-theme="dark"] .kyc-h1  { color: #F1F5F9; }
+    [data-theme="dark"] .kyc-sub { color: #94A3B8; }
+    [data-theme="dark"] .kyc-input,
+    [data-theme="dark"] .kyc-select  { background: #07122B; color: #F1F5F9; border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .kyc-prefix  { background: #07122B; border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .kyc-inner-card    { background: #07122B; border-color: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-consent-plain { background: #07122B; border-color: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-otp-input     { background: #07122B; color: #F1F5F9; border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .kyc-tip           { background: #07122B; border-color: rgba(255,255,255,0.08); color: #94A3B8; }
+    [data-theme="dark"] .kyc-store-btn     { background: #07122B; border-color: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-store-btn:hover { border-color: rgba(255,255,255,0.25); }
+    [data-theme="dark"] .kyc-store-name    { color: #F1F5F9; }
+    [data-theme="dark"] .kyc-store-icon-wrap.play { background: #1A2744; border-color: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-btn-outline   { background: #0F1D3E; border-color: rgba(255,255,255,0.1); color: #F1F5F9; }
+    [data-theme="dark"] .kyc-manual-bank-form { background: #07122B; border-color: rgba(255,255,255,0.08); }
+
+    /* ══════════════════════════════════════
+       MOBILE  (≤ 768px)
+    ══════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .kyc-sidebar { display: none; }
+      .kyc-main    { margin-left: 0; }
+      .kyc-topbar  { padding: 0 12px; height: 56px; gap: 8px; }
+      .kyc-topbar-logo  { display: flex; align-items: center; flex-shrink: 0; }
+      .kyc-topbar-logo img { height: 22px; width: auto; }
+      .kyc-topbar-center { min-width: 0; flex: 1; }
+      .kyc-topbar-title { font-size: 13px; }
+      .kyc-topbar-sub   { font-size: 10px; }
+      .kyc-topbar-prog-wrap { display: none; }
+      .kyc-topbar-pct  { font-size: 11px; min-width: auto; }
+      .kyc-theme-mob   { display: flex; width: 28px; height: 28px; font-size: 13px; }
+      .kyc-mob-exit    { display: block; font-size: 11px; }
+      .kyc-content     { padding: 20px 14px 100px; }
+      .kyc-card        { max-width: 100%; width: 100%; }
+      .kyc-h1          { font-size: 20px; }
+      .kyc-sub         { font-size: 13px; margin-bottom: 20px; }
+      .kyc-float-pill  { left: 0 !important; right: 0 !important; bottom: 16px; margin: 0 auto; }
+      /* Store buttons stack on mobile */
+      .kyc-store-row   { flex-direction: column; }
+      /* Prevent inner-card overflow */
+      .kyc-inner-card  { padding: 14px; }
+      /* OTP inputs stay in a row but with tighter gap */
+      .kyc-otp-row     { gap: 5px; }
+      .kyc-otp-input   { height: 46px; font-size: 18px; }
+      /* Inputs comfortable on mobile */
+      .kyc-input, .kyc-select { padding: 12px 12px; font-size: 15px; }
+      .kyc-prefix      { padding: 12px 10px; font-size: 13px; }
+      /* Buttons */
+      .kyc-btn         { font-size: 15px; padding: 14px 16px; }
+      .kyc-btn-ghost   { font-size: 13px; padding: 10px; }
+    }
+
+    /* Very small screens (<= 375px) */
+    @media (max-width: 375px) {
+      .kyc-topbar      { padding: 0 10px; gap: 6px; }
+      .kyc-topbar-logo img { height: 20px; }
+      .kyc-topbar-title { font-size: 12px; }
+      .kyc-topbar-right { gap: 6px; }
+      .kyc-content     { padding: 16px 12px 100px; }
+      .kyc-h1          { font-size: 18px; }
+      .kyc-otp-row     { gap: 4px; }
+      .kyc-otp-input   { height: 42px; font-size: 16px; border-radius: 8px; }
+      .kyc-prefix-row  { gap: 6px; }
+    }
+
+    /* ── Mobile horizontal stepper ── */
+    .kyc-mob-stepper {
+      display: none;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      position: sticky;
+      top: 56px;
+      z-index: 35;
+      flex-shrink: 0;
+    }
+    .kyc-mob-stepper::-webkit-scrollbar { display: none; }
+    .kyc-mob-stepper-inner {
+      display: flex;
+      align-items: flex-start;
+      padding: 0 24px 14px;
+      min-width: max-content;
+    }
+    .kyc-mob-step-col {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .kyc-mob-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--white); color: var(--hint);
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s; flex-shrink: 0;
+    }
+    .kyc-mob-dot.ms-done   { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .kyc-mob-dot.ms-active {
+      border-color: var(--orange); color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
+    }
+    .kyc-mob-label {
+      font-size: 10px; font-weight: 500; color: var(--hint);
+      white-space: nowrap; line-height: 1;
+    }
+    .kyc-mob-label.ms-active-label { color: var(--orange); font-weight: 700; }
+    .kyc-mob-label.ms-done-label   { color: var(--muted); }
+    .kyc-mob-line {
+      flex-shrink: 0; align-self: flex-start;
+      margin-top: 13px;
+      width: 28px; height: 2px;
+      background: var(--border);
+      transition: background 0.25s;
+    }
+    .kyc-mob-line.ml-done { background: var(--orange); }
+    [data-theme="dark"] .kyc-mob-stepper { background: #0F1D3E; border-color: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .kyc-mob-dot     { background: #07122B; border-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.3); }
+    [data-theme="dark"] .kyc-mob-dot.ms-done   { background: var(--orange); border-color: var(--orange); color: #fff; }
+    [data-theme="dark"] .kyc-mob-dot.ms-active { background: #0F1D3E; }
+    [data-theme="dark"] .kyc-mob-line    { background: rgba(255,255,255,0.1); }
+
+    @media (max-width: 768px) {
+      .kyc-mob-stepper { display: block; }
+    }
+
+    /* ── Floating CTA Pill ── */
+    .kyc-float-pill {
+      position: fixed;
+      bottom: 28px;
+      /* Anchor left to sidebar edge, right to viewport edge — margin:auto centers it */
+      left: var(--sb-w);
+      right: 0;
+      margin: 0 auto;
+      width: fit-content;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      /* Light mode: white card with subtle shadow */
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 99px;
+      padding: 5px 5px 5px 20px;
+      box-shadow: 0 8px 32px rgba(7,18,43,0.12), 0 2px 8px rgba(7,18,43,0.06);
+      white-space: nowrap;
+      animation: kycSlideUp 0.4s 0.2s ease both;
+    }
+    .kyc-float-pill-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #64748B;
+      padding-right: 6px;
+      letter-spacing: -0.01em;
+    }
+    .kyc-float-pill-btn {
+      background: #F97316;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 99px;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: -0.01em;
+    }
+    .kyc-float-pill-btn:hover  { opacity: 0.88; }
+    .kyc-float-pill-btn:active { transform: scale(0.97); }
+    /* Dark mode: navy pill */
+    [data-theme="dark"] .kyc-float-pill {
+      background: #07122B;
+      border-color: rgba(255,255,255,0.08);
+      box-shadow: 0 8px 40px rgba(7,18,43,0.32), 0 2px 8px rgba(7,18,43,0.2);
+    }
+    [data-theme="dark"] .kyc-float-pill-text { color: rgba(255,255,255,0.6); }
+    [data-theme="dark"] .kyc-float-pill-btn  { background: #FFFFFF; color: #07122B; }
+    [data-theme="dark"] .kyc-float-pill-btn:hover { opacity: 1; background: #F1F5F9; }
+
+  </style>
+</head>
+<body>
+
+<!-- ── Exit Confirmation Dialog ── -->
+<div class="kyc-dialog-overlay" id="kycExitDialog" role="dialog" aria-modal="true" aria-labelledby="kycExitDialogTitle">
+  <div class="kyc-dialog">
+    <div class="kyc-dialog-icon">⚠️</div>
+    <h2 id="kycExitDialogTitle">Exit KYC?</h2>
+    <p>Your progress will be lost. Are you sure you want to exit?</p>
+    <div class="kyc-dialog-btns">
+      <button class="kyc-dialog-cancel" id="kycExitCancel">Cancel</button>
+      <button class="kyc-dialog-exit-btn" id="kycExitConfirm">Exit</button>
+    </div>
+  </div>
+</div>
+
+<div class="kyc-layout">
+
+  <!-- ══════════════════════════════════════
+       LEFT SIDEBAR
+  ══════════════════════════════════════ -->
+  <aside class="kyc-sidebar">
+
+    <!-- Logo -->
+    <div class="kyc-sb-logo">
+      <a href="index.html" title="Back to MF Bharat">
+        <img src="MF Bharat.png"      alt="MF Bharat" class="kyc-sb-logo-light">
+        <img src="MF Bharat Logo.svg" alt="MF Bharat" class="kyc-sb-logo-dark">
+      </a>
+    </div>
+
+    <!-- Section label -->
+    <div class="kyc-sb-heading">KYC Process</div>
+
+    <!-- Steps — built by JS -->
+    <nav class="kyc-sb-steps" id="kycSidebar"></nav>
+
+    <!-- Bottom actions -->
+    <div class="kyc-sb-bottom">
+      <button class="kyc-sb-action" id="kycThemeToggle" aria-label="Toggle theme">
+        <span class="kyc-sb-action-icon" id="kycSbThemeIcon">🌙</span>
+        <span id="kycSbThemeLabel">Dark Mode</span>
+      </button>
+      <!-- Exit KYC — sidebar version (intercepted by JS) -->
+      <button class="kyc-sb-action kyc-sb-exit" id="kycSbExit">
+        <span class="kyc-sb-action-icon">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </span>
+        <span>Exit KYC</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════════════════════════
+       MAIN AREA
+  ══════════════════════════════════════ -->
+  <div class="kyc-main">
+
+    <!-- Session restore banner -->
+    <div class="kyc-session-banner" id="kycSessionBanner" style="display:none;">
+      <span class="kyc-session-banner-icon">👋</span>
+      <span class="kyc-session-banner-text">Welcome back — continuing where you left off</span>
+      <button class="kyc-session-fresh-btn" id="kycStartFresh">Start fresh</button>
+    </div>
+
+    <!-- Topbar -->
+    <header class="kyc-topbar">
+
+      <!-- Mobile logo -->
+      <a href="index.html" class="kyc-topbar-logo">
+        <img src="MF Bharat.png"       alt="MF Bharat" class="kyc-logo-light">
+        <img src="MF Bharat Logo.svg"  alt="MF Bharat" class="kyc-logo-dark">
+      </a>
+
+      <!-- Step title -->
+      <div class="kyc-topbar-center">
+        <span class="kyc-topbar-title" id="kycTopTitle">Enter your details</span>
+        <span class="kyc-topbar-sub"   id="kycTopSub">Step 1 of 8</span>
+      </div>
+
+      <!-- Progress + mobile controls -->
+      <div class="kyc-topbar-right">
+        <div class="kyc-topbar-prog-wrap">
+          <div class="kyc-topbar-prog-track">
+            <div class="kyc-topbar-prog-fill" id="kycTopFill" style="width:12%"></div>
+          </div>
+          <span class="kyc-topbar-pct" id="kycTopPct">12%</span>
+        </div>
+        <!-- Mobile: percentage only -->
+        <span class="kyc-topbar-pct" id="kycMobPct" style="display:none;">12%</span>
+        <!-- Mobile theme toggle -->
+        <button class="kyc-theme-mob" id="kycThemeMob" aria-label="Toggle theme">🌙</button>
+        <!-- Mobile exit (intercepted by JS) -->
+        <button class="kyc-mob-exit" id="kycMobExit">Exit</button>
+      </div>
+    </header>
+
+    <!-- Mobile step stepper -->
+    <div class="kyc-mob-stepper">
+      <div class="kyc-mob-stepper-inner" id="kycMobStepperInner"></div>
+    </div>
+
+    <!-- Content -->
+    <main class="kyc-content">
+      <div class="kyc-card" id="kycCard">
+
+        <!-- Hidden compat progress -->
+        <div class="kyc-card-progress" id="kycProgressWrap">
+          <div class="kyc-card-progress-labels">
+            <span id="kycStepLabel">Step 1 of 8</span>
+            <span id="kycStepPct">12% complete</span>
+          </div>
+          <div class="kyc-card-progress-track">
+            <div class="kyc-card-progress-fill" id="kycProgressFill" style="width:12%"></div>
+          </div>
+        </div>
+
+        <!-- ── STEP 1 ── -->
+        <div class="kyc-step" data-step="1">
+          <div class="kyc-eyebrow">Free — Takes 60 Seconds</div>
+          <h1 class="kyc-h1">Enter your details</h1>
+          <p class="kyc-sub">We'll verify your identity before you start investing. Your phone and email are needed to send OTPs.</p>
+          <div class="kyc-field">
+            <label class="kyc-label">WhatsApp / Phone Number</label>
+            <div class="kyc-prefix-row">
+              <div class="kyc-prefix">🇮🇳 +91</div>
+              <input id="kycPhone" class="kyc-input" type="tel" placeholder="98765 43210" maxlength="10" inputmode="numeric">
+            </div>
+          </div>
+          <div class="kyc-field" style="margin-bottom:24px;">
+            <label class="kyc-label">Email Address</label>
+            <input id="kycEmail" class="kyc-input" type="email" placeholder="raj@example.com">
+          </div>
+          <button id="kycStep1Cta" class="kyc-btn kyc-btn-primary" style="opacity:0.4;" disabled>Send Verification Code →</button>
+          <p style="text-align:center;font-size:12px;color:#94A3B8;margin-top:10px;">By continuing you agree to our <span style="color:#F97316;cursor:pointer;">Terms</span> &amp; <span style="color:#F97316;cursor:pointer;">Privacy Policy</span></p>
+        </div>
+
+        <!-- ── STEP 2 ── -->
+        <div class="kyc-step" data-step="2">
+          <div class="kyc-eyebrow">2-Step Verification</div>
+          <h1 class="kyc-h1">Confirm your identity</h1>
+          <p class="kyc-sub">Enter the 6-digit codes sent to your phone and email.</p>
+          <div class="kyc-inner-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div>
+                <p style="font-size:11px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:2px;">Phone Code</p>
+                <p id="kycPhoneMask" style="font-size:13px;font-weight:600;color:#0F1D3E;">Sent to +91 &middot;&middot;&middot;&middot;&middot;</p>
+              </div>
+              <button id="kycResendPhone" class="kyc-otp-resend" disabled>Resend in 30s</button>
+            </div>
+            <div class="kyc-otp-row">
+              <input class="kyc-otp-input kyc-p-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-p-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-p-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-p-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-p-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-p-otp" type="tel" maxlength="1" inputmode="numeric">
+            </div>
+          </div>
+          <div class="kyc-inner-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div>
+                <p style="font-size:11px;color:#94A3B8;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:2px;">Email Code</p>
+                <p id="kycEmailMask" style="font-size:13px;font-weight:600;color:#0F1D3E;">Sent to &middot;&middot;&middot;&middot;&middot;@email.com</p>
+              </div>
+              <button id="kycResendEmail" class="kyc-otp-resend" disabled>Resend in 30s</button>
+            </div>
+            <div class="kyc-otp-row">
+              <input class="kyc-otp-input kyc-e-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-e-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-e-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-e-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-e-otp" type="tel" maxlength="1" inputmode="numeric">
+              <input class="kyc-otp-input kyc-e-otp" type="tel" maxlength="1" inputmode="numeric">
+            </div>
+          </div>
+          <!-- OTP error -->
+          <div class="kyc-form-error" id="kycOtpError">⚠ Please enter both complete 6-digit codes before continuing.</div>
+          <button id="kycStep2Cta"  class="kyc-btn kyc-btn-primary">Verify &amp; Continue →</button>
+          <button id="kycStep2Back" class="kyc-btn kyc-btn-ghost">← Back</button>
+        </div>
+
+        <!-- ── STEP 3 (was 4) — PAN & personal info ── -->
+        <div class="kyc-step" data-step="3">
+          <div class="kyc-eyebrow">KYC Details</div>
+          <h1 class="kyc-h1">PAN &amp; personal info</h1>
+          <p class="kyc-sub">We auto-fetch your details from NSDL. Quick and paperless.</p>
+          <div class="kyc-field">
+            <label class="kyc-label">Full Name (as per PAN)</label>
+            <input id="kycName" class="kyc-input" placeholder="Raj Kumar Verma">
+          </div>
+          <div class="kyc-field" id="kycPanField">
+            <label class="kyc-label">PAN Number</label>
+            <input id="kycPan" class="kyc-input" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase;font-family:monospace;letter-spacing:0.12em;font-weight:700;">
+            <div class="kyc-field-error" id="kycPanError">Invalid PAN format. Please check and try again. (e.g. ABCDE1234F)</div>
+          </div>
+          <div class="kyc-field">
+            <label class="kyc-label">Date of Birth</label>
+            <div style="display:flex;gap:8px;">
+              <input id="kycDobD" class="kyc-input" placeholder="DD"   maxlength="2" inputmode="numeric" style="text-align:center;flex:1;">
+              <input id="kycDobM" class="kyc-input" placeholder="MM"   maxlength="2" inputmode="numeric" style="text-align:center;flex:1;">
+              <input id="kycDobY" class="kyc-input" placeholder="YYYY" maxlength="4" inputmode="numeric" style="text-align:center;flex:1.6;">
+            </div>
+          </div>
+          <div class="kyc-field">
+            <label class="kyc-label">Annual Income</label>
+            <select id="kycIncome" class="kyc-input kyc-select">
+              <option value="">Select income range</option>
+              <option value="below1">Below ₹1 Lakh</option>
+              <option value="1to5">₹1 – 5 Lakh</option>
+              <option value="5to10">₹5 – 10 Lakh</option>
+              <option value="10to25">₹10 – 25 Lakh</option>
+              <option value="above25">Above ₹25 Lakh</option>
+            </select>
+          </div>
+          <label class="kyc-consent kyc-consent-plain">
+            <input type="checkbox" id="kycResident">
+            <span>I am a resident of India or an NRI eligible under FEMA guidelines.</span>
+          </label>
+          <label class="kyc-consent kyc-consent-orange">
+            <input type="checkbox" id="kycConsent">
+            <span>I authorise MF Bharat to fetch my PAN-linked details from NSDL &amp; CDSL for KYC verification.</span>
+          </label>
+          <!-- Step 3 form-level error -->
+          <div class="kyc-form-error" id="kycPanFormError">⚠ Please fill all required fields correctly before continuing.</div>
+          <button id="kycStep3PanCta"  class="kyc-btn kyc-btn-primary" style="opacity:0.4;margin-top:8px;" disabled>Fetch &amp; Verify My Details →</button>
+          <button id="kycStep3PanBack" class="kyc-btn kyc-btn-ghost">← Back</button>
+        </div>
+
+        <!-- ── STEP 4 (was 5) — Verifying ── -->
+        <div class="kyc-step" data-step="4" style="text-align:center;padding:16px 0;">
+          <div id="kycSpinner" class="kyc-spinner"></div>
+          <div id="kycBigCheck" class="kyc-big-check" style="display:none;">✓</div>
+          <h2 id="kycVerifyTitle" style="font-size:22px;font-weight:800;color:#0F1D3E;margin-bottom:6px;">Fetching your details…</h2>
+          <p  id="kycVerifySub"   style="font-size:14px;color:#64748B;margin-bottom:28px;">Connecting to NSDL &amp; UIDAI…</p>
+          <div style="display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:24px;">
+            <div class="kyc-inner-card kyc-verify-item" id="kycVI1">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:rgba(34,197,94,0.12);border:2px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#22C55E;flex-shrink:0;">✓</div>
+                <div><div style="font-size:13px;font-weight:600;color:#0F1D3E;">PAN linked to NSDL</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">Verified successfully</div></div>
+              </div>
+            </div>
+            <div class="kyc-inner-card kyc-verify-item" id="kycVI2">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:rgba(34,197,94,0.12);border:2px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#22C55E;flex-shrink:0;">✓</div>
+                <div><div style="font-size:13px;font-weight:600;color:#0F1D3E;">Mobile linked with Aadhaar &amp; PAN</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">OTP-based linkage confirmed</div></div>
+              </div>
+            </div>
+            <div class="kyc-inner-card kyc-verify-item" id="kycVI3">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:rgba(34,197,94,0.12);border:2px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#22C55E;flex-shrink:0;">✓</div>
+                <div><div style="font-size:13px;font-weight:600;color:#0F1D3E;">Bank Account auto-detected</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">Kotak Mahindra Bank ···· 4521</div></div>
+              </div>
+            </div>
+            <div class="kyc-inner-card kyc-verify-item" id="kycVI4">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:24px;height:24px;border-radius:50%;background:rgba(34,197,94,0.12);border:2px solid rgba(34,197,94,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#22C55E;flex-shrink:0;">✓</div>
+                <div><div style="font-size:13px;font-weight:600;color:#0F1D3E;">Aadhaar e-KYC approved</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">UIDAI verification complete</div></div>
+              </div>
+            </div>
+          </div>
+          <button id="kycVerifyCta" class="kyc-btn kyc-btn-primary" style="display:none;">Continue to Bank Linking →</button>
+        </div>
+
+        <!-- ── STEP 5 (was 6) — Bank ── -->
+        <div class="kyc-step" data-step="5">
+          <div class="kyc-eyebrow">Bank Account</div>
+          <h1 class="kyc-h1">Link your bank</h1>
+          <p class="kyc-sub">Auto-detected via Aadhaar &amp; PAN. Needed for SIP auto-debit and redemptions.</p>
+          <div class="kyc-inner-card" id="kycBankCard" style="margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="kyc-bank-logo">
+                <img src="Big-AMC-LOGO-PNG/Type=Kotak Mahindra.svg" alt="Kotak Mahindra Bank">
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:700;color:#0F1D3E;">Kotak Mahindra Bank</div>
+                <div style="font-size:13px;color:#64748B;margin-top:2px;">Savings · ···· ···· ···· 4521</div>
+                <div style="font-size:12px;color:#94A3B8;margin-top:1px;">IFSC: KKBK0000001</div>
+              </div>
+              <div id="kycBankTick" style="display:none;font-size:24px;color:#22C55E;">✓</div>
+            </div>
+            <div id="kycBankConfirmBar" style="display:none;margin-top:12px;padding:8px 12px;background:rgba(34,197,94,0.10);border-radius:8px;font-size:13px;color:#16A34A;font-weight:600;">✓ Account linked &amp; verified</div>
+          </div>
+
+          <!-- Not my bank link + manual form -->
+          <button class="kyc-manual-bank-toggle" id="kycManualBankToggle">This isn't my bank — enter manually</button>
+          <div class="kyc-manual-bank-form" id="kycManualBankForm">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;">Enter your bank account details manually for SIP auto-debit.</p>
+            <div class="kyc-field">
+              <label class="kyc-label">Account Number</label>
+              <input id="kycManualAccNo" class="kyc-input" type="tel" placeholder="e.g. 1234567890123456" inputmode="numeric">
+            </div>
+            <div class="kyc-field" style="margin-bottom:16px;">
+              <label class="kyc-label">IFSC Code</label>
+              <input id="kycManualIfsc" class="kyc-input" placeholder="e.g. HDFC0001234" maxlength="11" style="text-transform:uppercase;font-family:monospace;letter-spacing:0.1em;">
+            </div>
+            <button id="kycManualBankSubmit" class="kyc-btn kyc-btn-primary" style="margin-bottom:0;">Submit Bank Details →</button>
+          </div>
+
+          <!-- Bank error -->
+          <div class="kyc-form-error" id="kycBankError">⚠ Please link a bank account to continue.</div>
+          <button id="kycBankLinkBtn"     class="kyc-btn kyc-btn-primary">Submit to Link Bank →</button>
+          <button id="kycBankContinueBtn" class="kyc-btn kyc-btn-green"   style="display:none;">Continue to Nominee →</button>
+          <button id="kycStep5Back"       class="kyc-btn kyc-btn-ghost">← Back</button>
+        </div>
+
+        <!-- ── STEP 6 (was 7) — Nominee ── -->
+        <div class="kyc-step" data-step="6">
+          <div class="kyc-eyebrow">Nominee</div>
+          <h1 class="kyc-h1">Add a nominee</h1>
+          <p class="kyc-sub">SEBI guidelines require adding a nominee or signing a declaration to opt out.</p>
+          <div class="kyc-field">
+            <label class="kyc-label">Full Name</label>
+            <input id="kycNomName" class="kyc-input" placeholder="Nominee's full legal name">
+          </div>
+          <div class="kyc-field">
+            <label class="kyc-label">Date of Birth</label>
+            <div style="display:flex;gap:8px;">
+              <input id="kycNomD" class="kyc-input" placeholder="DD"   maxlength="2" inputmode="numeric" style="text-align:center;flex:1;">
+              <input id="kycNomM" class="kyc-input" placeholder="MM"   maxlength="2" inputmode="numeric" style="text-align:center;flex:1;">
+              <input id="kycNomY" class="kyc-input" placeholder="YYYY" maxlength="4" inputmode="numeric" style="text-align:center;flex:1.6;">
+            </div>
+          </div>
+          <div class="kyc-field">
+            <label class="kyc-label">Relationship</label>
+            <select id="kycNomRel" class="kyc-input kyc-select">
+              <option value="">Select relationship</option>
+              <option>Spouse</option><option>Father</option><option>Mother</option>
+              <option>Son</option><option>Daughter</option><option>Brother</option>
+              <option>Sister</option><option>Other</option>
+            </select>
+          </div>
+          <div class="kyc-field" style="margin-bottom:24px;">
+            <label class="kyc-label">Phone Number</label>
+            <div class="kyc-prefix-row">
+              <div class="kyc-prefix">+91</div>
+              <input id="kycNomPhone" class="kyc-input" type="tel" placeholder="98765 43210" maxlength="10" inputmode="numeric">
+            </div>
+          </div>
+          <button id="kycStep6NomCta"  class="kyc-btn kyc-btn-primary">Save Nominee →</button>
+
+          <!-- Opt-out button -->
+          <button id="kycStep6OptOut" class="kyc-btn kyc-btn-ghost" style="text-decoration:underline;font-size:13px;">Opt out — I declare I don't want to add a nominee</button>
+
+          <!-- Opt-out confirmation checkbox (shown after clicking opt-out) -->
+          <div class="kyc-optout-confirm" id="kycOptoutConfirm">
+            <label>
+              <input type="checkbox" id="kycOptoutCheck">
+              <span>I understand and declare that I do not wish to nominate anyone. I accept full responsibility.</span>
+            </label>
+            <button id="kycOptoutProceed" class="kyc-btn kyc-btn-red" style="margin-top:14px;opacity:0.4;" disabled>Proceed without nominee →</button>
+          </div>
+
+          <button id="kycStep6Back" class="kyc-btn kyc-btn-ghost">← Back</button>
+        </div>
+
+        <!-- ── STEP 7 (was 8) — Face Verification ── -->
+        <div class="kyc-step" data-step="7">
+          <div class="kyc-eyebrow">Face Verification</div>
+          <h1 class="kyc-h1" id="step8Title">Capture your face</h1>
+          <p class="kyc-sub" id="step8Body">Position your face in the oval. Good lighting, look straight at the camera.</p>
+          <div class="kyc-cam-wrap" id="kycCamWrap">
+            <div id="kycCamStub" style="text-align:center;padding:24px;">
+              <div style="font-size:48px;margin-bottom:10px;">📸</div>
+              <p style="color:rgba(255,255,255,0.35);font-size:13px;">Starting camera…</p>
+            </div>
+            <video id="kycVideo" autoplay playsinline muted style="display:none;width:100%;height:100%;object-fit:cover;"></video>
+            <img   id="kycSnapshot" style="display:none;width:100%;height:100%;object-fit:cover;" alt="Captured face">
+            <div class="kyc-oval-overlay" id="kycOvalOverlay"><div class="kyc-oval"></div></div>
+            <div id="kycPhotoBadge" style="display:none;position:absolute;top:12px;right:12px;width:42px;height:42px;background:#22C55E;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;">✓</div>
+            <!-- Camera error: now shows inside the dark wrap, hidden by default -->
+            <div id="kycCamError" style="display:none;text-align:center;padding:24px;color:rgba(255,255,255,0.45);font-size:13px;line-height:1.6;">Camera unavailable.</div>
+          </div>
+          <canvas id="kycCanvas" style="display:none;"></canvas>
+
+          <!-- Camera fallback panel: shown when camera errors out -->
+          <div class="kyc-cam-fallback" id="kycCamFallback">
+            <div style="font-size:36px;margin-bottom:12px;">📵</div>
+            <div class="kyc-cam-fallback-title">Camera not available on this device</div>
+            <div class="kyc-cam-fallback-sub">No worries — you have two options to complete face verification:</div>
+            <button id="kycCamWaBtn" class="kyc-btn kyc-btn-wa" style="font-size:14px;">📲 Continue on your phone via WhatsApp</button>
+            <div style="font-size:12px;color:var(--hint);margin-bottom:14px;">We'll send a link to <strong id="kycCamWaPhoneLabel">your phone</strong> to complete face verification.</div>
+            <button id="kycSkipFaceBtn" class="kyc-btn kyc-btn-outline" style="font-size:14px;">Skip for now — verify in app</button>
+            <div class="kyc-cam-fallback-note">You can complete face verification inside the MF Bharat app after downloading.</div>
+          </div>
+
+          <div class="kyc-tips-grid" id="kycTipsGrid">
+            <div class="kyc-tip"><span>→</span>Remove glasses</div>
+            <div class="kyc-tip"><span>→</span>Look straight</div>
+            <div class="kyc-tip"><span>→</span>Good lighting</div>
+            <div class="kyc-tip"><span>→</span>No reflections</div>
+          </div>
+          <div id="kycBeforeCapture">
+            <button id="kycCaptureBtn" class="kyc-btn kyc-btn-primary" style="opacity:0.4;" disabled>📸 Capture Photo</button>
+            <!-- Desktop alt links (always visible below capture btn) -->
+            <div class="kyc-cam-alt-links" id="kycCamAltLinks">
+              <button class="kyc-cam-alt-link" id="kycCamAltWa">📲 Continue on phone</button>
+              <button class="kyc-cam-alt-link" id="kycCamAltSkip">Skip — verify in app</button>
+            </div>
+          </div>
+          <div id="kycAfterCapture" style="display:none;">
+            <div style="display:flex;gap:10px;">
+              <button id="kycRetakeBtn"  class="kyc-btn kyc-btn-outline" style="flex:1;padding:15px;">↺ Retake</button>
+              <button id="kycSubmitKyc"  class="kyc-btn kyc-btn-primary" style="flex:2;">Submit &amp; Complete KYC →</button>
+            </div>
+          </div>
+          <button id="kycStep7Back" class="kyc-btn kyc-btn-ghost">← Back</button>
+        </div>
+
+        <!-- ── STEP 8 (was 9) — Success ── -->
+        <div class="kyc-step" data-step="8" style="text-align:center;padding:8px 0;">
+          <div class="kyc-xl-check">✓</div>
+          <div style="font-size:11px;font-weight:700;color:#22C55E;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">KYC Complete 🎉</div>
+          <h1 class="kyc-h1" id="kycSuccessTitle" style="text-align:center;">You're all set!</h1>
+          <p class="kyc-sub" style="max-width:380px;margin:0 auto 20px;">Your KYC is verified. Download the app to start investing from ₹100/month.</p>
+          <div class="kyc-info-box" style="text-align:left;margin-bottom:20px;">
+            <span style="font-size:16px;flex-shrink:0;">ℹ️</span>
+            <span>SEBI requires SIP transactions inside a registered mobile app. Your KYC is done — the app is the final step.</span>
+          </div>
+          <div class="kyc-inner-card" style="text-align:left;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+              <div style="width:38px;height:38px;background:#25D366;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:#0F1D3E;">Get app link on WhatsApp</div>
+                <div style="font-size:12px;color:#94A3B8;">Download link sent instantly</div>
+              </div>
+            </div>
+            <label class="kyc-label">Your WhatsApp Number</label>
+            <div class="kyc-prefix-row" style="margin-bottom:14px;">
+              <div class="kyc-prefix">🇮🇳 +91</div>
+              <input id="kycWaPhone" class="kyc-input" type="tel" placeholder="98765 43210" maxlength="10" inputmode="numeric">
+            </div>
+            <button id="kycWaCta" class="kyc-btn kyc-btn-wa">📲 Send Download Link on WhatsApp →</button>
+            <p style="text-align:center;font-size:11px;color:#94A3B8;margin-top:8px;">No spam. Only the download link.</p>
+          </div>
+          <div class="kyc-divider">OR</div>
+          <div class="kyc-store-row">
+            <a href="https://play.google.com/store/apps/details?id=com.mfbharat" target="_blank" rel="noreferrer" class="kyc-store-btn">
+              <div class="kyc-store-icon-wrap play">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3.18 1.41C2.83 1.78 2.63 2.35 2.63 3.09V20.91C2.63 21.65 2.83 22.22 3.18 22.59L3.26 22.67L13.56 12.37V12.1V11.83L3.26 1.33L3.18 1.41Z" fill="url(#play_a)"/>
+                  <path d="M17.03 15.93L13.56 12.37V12.1V11.83L17.04 8.27L17.13 8.32L21.25 10.66C22.44 11.34 22.44 12.46 21.25 13.14L17.13 15.48L17.03 15.93Z" fill="url(#play_b)"/>
+                  <path d="M17.13 15.48L13.56 12L3.18 22.59C3.57 23.01 4.21 23.06 4.93 22.65L17.13 15.48Z" fill="url(#play_c)"/>
+                  <path d="M17.13 8.52L4.93 1.35C4.21 0.94 3.57 0.99 3.18 1.41L13.56 12L17.13 8.52Z" fill="url(#play_d)"/>
+                  <defs>
+                    <linearGradient id="play_a" x1="12.78" y1="2.28" x2="-1.21" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#00A0FF"/><stop offset="1" stop-color="#00AFFE"/></linearGradient>
+                    <linearGradient id="play_b" x1="23.12" y1="12" x2="2.42" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD000"/><stop offset=".41" stop-color="#FF9000"/><stop offset=".78" stop-color="#FF6900"/><stop offset="1" stop-color="#FF5900"/></linearGradient>
+                    <linearGradient id="play_c" x1="15.25" y1="14.05" x2="-4.09" y2="33.39" gradientUnits="userSpaceOnUse"><stop stop-color="#FF3A44"/><stop offset="1" stop-color="#C31162"/></linearGradient>
+                    <linearGradient id="play_d" x1="0.68" y1="-6.12" x2="9.05" y2="2.25" gradientUnits="userSpaceOnUse"><stop stop-color="#32A071"/><stop offset=".07" stop-color="#2DA771"/><stop offset=".48" stop-color="#15CF74"/><stop offset=".8" stop-color="#06E775"/><stop offset="1" stop-color="#00F076"/></linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div><span class="kyc-store-label">GET IT ON</span><span class="kyc-store-name">Google Play</span></div>
+            </a>
+            <a href="https://apps.apple.com/app/mfbharat" target="_blank" rel="noreferrer" class="kyc-store-btn">
+              <div class="kyc-store-icon-wrap apple">
+                <svg width="22" height="22" viewBox="0 0 814 1000" fill="white" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 696 0 556 0 426.4c0-206.8 134.4-315.3 266.1-315.3 61 0 111.4 40.8 149.6 40.8 36.4 0 93.8-43.2 164-43.2 21.5 0 108.2 2.5 168.7 80.6zm-56.8-215.5c27.7-35.8 47.9-85.9 47.9-135.8 0-6.9-.5-13.9-1.5-20.7-45.3 1.7-98.8 30.2-131.2 70.5-24.5 28.5-50.1 75.6-50.1 129.3 0 7.5 1.5 14.9 2 17.2 2.9.5 7.3 1 11.7 1 40.8 0 91.4-27.4 121.2-61.5z"/>
+                </svg>
+              </div>
+              <div><span class="kyc-store-label">DOWNLOAD ON THE</span><span class="kyc-store-name">App Store</span></div>
+            </a>
+          </div>
+        </div>
+
+      </div><!-- /kyc-card -->
+    </main>
+  </div><!-- /kyc-main -->
+
+</div><!-- /kyc-layout -->
+
+<script>
+(function(){
+  /* ══════════════════════════════════════
+     STATE — now 8 steps (old step 3 removed)
+  ══════════════════════════════════════ */
+  var KYC = {step:1,phone:'',email:'',name:'',pan:'',dobD:'',dobM:'',dobY:'',income:'',isResident:false,hasConsent:false,bankLinked:false,photoDataUrl:null};
+
+  // Maps display step → sidebar group (7 sidebar items for 8 steps)
+  // Step 1→1, 2→2, 3→3, 4→3, 5→4, 6→5, 7→6, 8→7
+  var SMAP    = {1:1, 2:2, 3:3, 4:3, 5:4, 6:5, 7:6, 8:7};
+  var SLABELS = ['Contact Details','OTP Verify','Identity & PAN','PAN Verify','Bank Account','Nominee','Face & Done'];
+  var SSUBS   = ['Phone & email','6-digit OTP','Aadhaar KYC','NSDL check','Auto-debit setup','SEBI required','Selfie + complete'];
+  var SMOB    = ['Contact','OTP','KYC','Verify','Bank','Nominee','Face'];
+  var STITLES = ['','Enter your details','Confirm your identity','PAN & personal info','Verifying your details','Link your bank','Add a nominee','Face verification','KYC Complete!'];
+  // Named stage labels for topbar sub text
+  var SSTAGE  = ['','Contact','OTP','KYC Info','Verification','Bank','Nominee','Face Check','Done'];
+  var SICONS  = [
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'
+  ];
+
+  var vTimers = [];
+  var camStream = null;
+  var otpTimers = {phone:null, email:null};
+
+  /* ══════════════════════════════════════
+     URL ROUTING — step + theme params
+  ══════════════════════════════════════ */
+  var STEP_TITLES = [
+    '',
+    'Step 1: Contact Details — MF Bharat KYC',
+    'Step 2: OTP Verification — MF Bharat KYC',
+    'Step 3: PAN & Identity — MF Bharat KYC',
+    'Step 4: Verifying Details — MF Bharat KYC',
+    'Step 5: Link Bank Account — MF Bharat KYC',
+    'Step 6: Add Nominee — MF Bharat KYC',
+    'Step 7: Face Verification — MF Bharat KYC',
+    'KYC Complete — MF Bharat'
+  ];
+  var STEP_DESCS = [
+    '',
+    'Start your MF Bharat KYC — enter your phone and email. Takes 60 seconds. 100% paperless, SEBI registered.',
+    'Verify your phone and email with a 6-digit OTP to confirm your identity on MF Bharat.',
+    'Enter your PAN number and personal details for KYC verification on MF Bharat. Paperless, instant.',
+    'MF Bharat is verifying your PAN and Aadhaar details with NSDL & UIDAI.',
+    'Link your bank account for SIP auto-debit and redemptions on MF Bharat.',
+    'Add a nominee as required by SEBI guidelines for your MF Bharat investment account.',
+    'Complete face verification with a selfie to finish your MF Bharat KYC.',
+    'Your MF Bharat KYC is complete. Download the app and start investing from ₹100/month.'
+  ];
+
+  function updateUrl(step, replace){
+    try {
+      var params = new URLSearchParams(window.location.search);
+      params.set('step', step);
+      var theme = document.documentElement.getAttribute('data-theme') || 'light';
+      params.set('theme', theme);
+      var newUrl = window.location.pathname + '?' + params.toString();
+      if(replace){ history.replaceState({step:step}, '', newUrl); }
+      else        { history.pushState({step:step}, '', newUrl);   }
+      document.title = STEP_TITLES[step] || 'Complete KYC — MF Bharat';
+      var md = document.querySelector('meta[name="description"]');
+      if(md && STEP_DESCS[step]) md.setAttribute('content', STEP_DESCS[step]);
+    } catch(e){}
+  }
+
+  /* ══════════════════════════════════════
+     SESSION PERSISTENCE
+  ══════════════════════════════════════ */
+  var SESSION_KEY = 'kyc_session_v1';
+
+  function saveSession(){
+    try {
+      var data = {
+        step: KYC.step,
+        phone: KYC.phone,
+        email: KYC.email,
+        name: KYC.name,
+        pan: KYC.pan,
+        dobD: KYC.dobD,
+        dobM: KYC.dobM,
+        dobY: KYC.dobY,
+        income: KYC.income
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+    } catch(e){}
+  }
+
+  function loadSession(){
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    } catch(e){ return null; }
+  }
+
+  function clearSession(){
+    try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
+  }
+
+  function restoreSession(data){
+    KYC.phone = data.phone || '';
+    KYC.email = data.email || '';
+    KYC.name  = data.name  || '';
+    KYC.pan   = data.pan   || '';
+    KYC.dobD  = data.dobD  || '';
+    KYC.dobM  = data.dobM  || '';
+    KYC.dobY  = data.dobY  || '';
+    KYC.income = data.income || '';
+
+    var ph = document.getElementById('kycPhone');
+    var em = document.getElementById('kycEmail');
+    var nm = document.getElementById('kycName');
+    var pn = document.getElementById('kycPan');
+    var dd = document.getElementById('kycDobD');
+    var dm = document.getElementById('kycDobM');
+    var dy = document.getElementById('kycDobY');
+    var ic = document.getElementById('kycIncome');
+    if(ph) ph.value = KYC.phone;
+    if(em) em.value = KYC.email;
+    if(nm) nm.value = KYC.name;
+    if(pn) pn.value = KYC.pan;
+    if(dd) dd.value = KYC.dobD;
+    if(dm) dm.value = KYC.dobM;
+    if(dy) dy.value = KYC.dobY;
+    if(ic) ic.value = KYC.income;
+
+    var step = Math.min(data.step || 1, 8);
+    showStep(step, false);
+
+    var banner = document.getElementById('kycSessionBanner');
+    if(banner) banner.style.display = 'flex';
+  }
+
+  /* ══════════════════════════════════════
+     PRE-FILL FROM HOMEPAGE SESSION
+  ══════════════════════════════════════ */
+  function checkPrefill(){
+    try {
+      var ph = sessionStorage.getItem('kyc_prefill_phone');
+      var em = sessionStorage.getItem('kyc_prefill_email');
+      if(ph){
+        KYC.phone = ph.replace(/\D/g,'').slice(0,10);
+        var phEl = document.getElementById('kycPhone');
+        if(phEl) phEl.value = KYC.phone;
+      }
+      if(em){
+        KYC.email = em;
+        var emEl = document.getElementById('kycEmail');
+        if(emEl) emEl.value = KYC.email;
+      }
+      if(ph || em) validateStep1();
+    } catch(e){}
+  }
+
+  /* ══════════════════════════════════════
+     OTP RESEND TIMERS
+  ══════════════════════════════════════ */
+  function startResendTimer(btnId, key){
+    var btn = document.getElementById(btnId);
+    if(!btn) return;
+    if(otpTimers[key]) clearInterval(otpTimers[key]);
+    var secs = 30;
+    btn.disabled = true;
+    btn.textContent = 'Resend in ' + secs + 's';
+    otpTimers[key] = setInterval(function(){
+      secs--;
+      if(secs <= 0){
+        clearInterval(otpTimers[key]);
+        btn.disabled = false;
+        btn.textContent = 'Resend code';
+      } else {
+        btn.textContent = 'Resend in ' + secs + 's';
+      }
+    }, 1000);
+  }
+
+  /* ══════════════════════════════════════
+     BUILD MOBILE STEPPER
+  ══════════════════════════════════════ */
+  function buildMobStepper(){
+    var w = document.getElementById('kycMobStepperInner');
+    if(!w) return;
+    var h = '';
+    for(var i=0;i<7;i++){
+      var n = i+1;
+      h += '<div class="kyc-mob-step-col">';
+      h += '<div class="kyc-mob-dot" id="kyMD'+n+'">'+n+'</div>';
+      h += '<span class="kyc-mob-label" id="kyML'+n+'">'+SMOB[i]+'</span>';
+      h += '</div>';
+      if(i<6) h += '<div class="kyc-mob-line" id="kyMLN'+n+'"></div>';
+    }
+    w.innerHTML = h;
+  }
+
+  function updateMobStepper(cs){
+    var as = SMAP[cs]||1;
+    for(var i=1;i<=7;i++){
+      var dot  = document.getElementById('kyMD'+i);
+      var lbl  = document.getElementById('kyML'+i);
+      var line = document.getElementById('kyMLN'+i);
+      if(!dot) continue;
+      var done   = cs===8 ? true : i<as;
+      var active = cs!==8 && i===as;
+      dot.className = 'kyc-mob-dot'+(done?' ms-done':active?' ms-active':'');
+      dot.textContent = done ? '✓' : i;
+      if(lbl) lbl.className = 'kyc-mob-label'+(active?' ms-active-label':done?' ms-done-label':'');
+      if(line) line.className = 'kyc-mob-line'+(done?' ml-done':'');
+    }
+    var activeDot = document.getElementById('kyMD'+as);
+    if(activeDot) activeDot.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  }
+
+  /* ══════════════════════════════════════
+     BUILD SIDEBAR
+  ══════════════════════════════════════ */
+  function buildSidebar(){
+    var w = document.getElementById('kycSidebar');
+    if(!w) return;
+    var h = '';
+    for(var i=0;i<7;i++){
+      var n = i+1;
+      h += '<div class="kyc-sb-item ss-future" id="kySB'+n+'">';
+      h += '<div class="kyc-sb-icon">'+SICONS[i]+'</div>';
+      h += '<div class="kyc-sb-text"><span class="kyc-sb-name">'+SLABELS[i]+'</span><span class="kyc-sb-sub">'+SSUBS[i]+'</span></div>';
+      h += '<div class="kyc-sb-badge">'+n+'</div>';
+      h += '</div>';
+    }
+    w.innerHTML = h;
+  }
+
+  /* ── Update sidebar + topbar ── */
+  function updateSidebar(cs){
+    var as = SMAP[cs] || 1;
+    for(var i=1;i<=7;i++){
+      var el = document.getElementById('kySB'+i);
+      if(!el) continue;
+      var done   = (cs===8) ? true : i < as;
+      var active = (cs!==8) && i===as;
+      el.className = 'kyc-sb-item '+(done?'ss-done':active?'ss-active':'ss-future');
+      el.querySelector('.kyc-sb-badge').textContent = done ? '✓' : i;
+    }
+    updateMobStepper(cs);
+    // topbar
+    var pct = Math.round(cs/8*100);
+    var tt = document.getElementById('kycTopTitle');
+    var ts = document.getElementById('kycTopSub');
+    var tf = document.getElementById('kycTopFill');
+    var tp = document.getElementById('kycTopPct');
+    var mp = document.getElementById('kycMobPct');
+    if(tt) tt.textContent = STITLES[cs] || '';
+    if(ts) ts.textContent = cs===8 ? 'Done 🎉' : (SSTAGE[cs] || '') + ' — Step '+cs+' of 8';
+    if(tf) tf.style.width = pct+'%';
+    if(tp) tp.textContent = pct+'%';
+    if(mp) mp.textContent = pct+'%';
+  }
+
+  /* ══════════════════════════════════════
+     SHOW STEP
+  ══════════════════════════════════════ */
+  function showStep(n, pushHistory){
+    if(pushHistory === undefined) pushHistory = true;
+    n = Math.max(1, Math.min(8, n));
+    KYC.step = n;
+    document.querySelectorAll('.kyc-step').forEach(function(el){ el.classList.remove('active'); });
+    var t = document.querySelector('[data-step="'+n+'"]');
+    if(t) t.classList.add('active');
+    var card = document.getElementById('kycCard');
+    if(card){ card.style.animation='none'; void card.offsetWidth; card.style.animation='kycSlideUp 0.28s ease both'; }
+    updateSidebar(n);
+    if(n===4) runVerify();
+    if(n===7){ resetCam(); startCam(); }
+    if(n!==7) stopCam();
+    if(n===8){
+      var fn = KYC.name.split(' ')[0] || 'Investor';
+      var st = document.getElementById('kycSuccessTitle');
+      if(st) st.textContent = "You're all set, "+fn+"!";
+      var wp = document.getElementById('kycWaPhone');
+      if(wp && !wp.value) wp.value = KYC.phone;
+      clearSession(); // done — clear persisted state
+    }
+    updateUrl(n, !pushHistory);
+    var content = document.querySelector('.kyc-content');
+    if(content) content.scrollTo({top:0,behavior:'smooth'});
+    else window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* ══════════════════════════════════════
+     OTP INPUT LOGIC
+  ══════════════════════════════════════ */
+  function initOtp(sel){
+    var inputs = document.querySelectorAll(sel);
+    inputs.forEach(function(inp,i){
+      inp.addEventListener('input',function(e){
+        var v = e.target.value.replace(/\D/g,'').slice(-1);
+        inp.value = v;
+        if(v){ inp.classList.add('filled'); if(i<inputs.length-1) inputs[i+1].focus(); }
+        else inp.classList.remove('filled');
+      });
+      inp.addEventListener('keydown',function(e){
+        if(e.key==='Backspace' && !inp.value && i>0){ inputs[i-1].value=''; inputs[i-1].classList.remove('filled'); inputs[i-1].focus(); }
+      });
+    });
+  }
+
+  /* ══════════════════════════════════════
+     VERIFY ANIMATION
+  ══════════════════════════════════════ */
+  function runVerify(){
+    vTimers.forEach(clearTimeout); vTimers=[];
+    ['kycVI1','kycVI2','kycVI3','kycVI4'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('item-visible'); });
+    var sp=document.getElementById('kycSpinner'),ch=document.getElementById('kycBigCheck'),ti=document.getElementById('kycVerifyTitle'),su=document.getElementById('kycVerifySub'),ct=document.getElementById('kycVerifyCta');
+    if(sp) sp.style.display='block'; if(ch) ch.style.display='none';
+    if(ti) ti.textContent='Fetching your details…'; if(su) su.textContent='Connecting to NSDL & UIDAI…'; if(ct) ct.style.display='none';
+    vTimers.push(setTimeout(function(){ vi('kycVI1'); if(ti) ti.textContent='Verifying identity…'; },1200));
+    vTimers.push(setTimeout(function(){ vi('kycVI2'); vi('kycVI3'); if(ti) ti.textContent='Almost done…'; if(su) su.textContent='Cross-checking bank account…'; },2800));
+    vTimers.push(setTimeout(function(){
+      vi('kycVI4'); if(sp) sp.style.display='none';
+      if(ch){ ch.style.display='flex'; ch.style.animation='none'; void ch.offsetWidth; ch.style.animation='kycPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both'; }
+      if(ti) ti.textContent='All details verified!'; if(su) su.textContent='PAN, Aadhaar & Bank confirmed.'; if(ct) ct.style.display='block';
+    },4600));
+  }
+  function vi(id){ var el=document.getElementById(id); if(el) el.classList.add('item-visible'); }
+
+  /* ══════════════════════════════════════
+     CAMERA
+  ══════════════════════════════════════ */
+  function resetCam(){
+    KYC.photoDataUrl=null;
+    var map={kycSnapshot:function(e){e.style.display='none';e.src='';},kycVideo:function(e){e.style.display='none';},kycCamStub:function(e){e.style.display='block';},kycOvalOverlay:function(e){e.style.display='flex';},kycPhotoBadge:function(e){e.style.display='none';},kycBeforeCapture:function(e){e.style.display='block';},kycAfterCapture:function(e){e.style.display='none';},kycTipsGrid:function(e){e.style.display='grid';},kycCamWrap:function(e){e.classList.remove('has-photo');},kycCamError:function(e){e.style.display='none';}};
+    Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(el) map[id](el); });
+    var t=document.getElementById('step8Title'),b=document.getElementById('step8Body'),cb=document.getElementById('kycCaptureBtn');
+    if(t) t.textContent='Capture your face';
+    if(b) b.textContent='Position your face in the oval. Good lighting, look straight at the camera.';
+    if(cb){ cb.style.opacity='0.4'; cb.disabled=true; }
+  }
+  function startCam(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ showCamErr(); return; }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:1280},audio:false})
+      .then(function(stream){
+        camStream=stream;
+        var v=document.getElementById('kycVideo'),s=document.getElementById('kycCamStub'),cb=document.getElementById('kycCaptureBtn');
+        if(v){v.srcObject=stream;v.style.display='block';}
+        if(s) s.style.display='none';
+        if(cb){cb.style.opacity='1';cb.disabled=false;}
+      })
+      .catch(showCamErr);
+  }
+  function stopCam(){ if(camStream){ camStream.getTracks().forEach(function(t){t.stop();}); camStream=null; } var v=document.getElementById('kycVideo'); if(v){v.srcObject=null;v.style.display='none';} }
+  function showCamErr(){
+    // Hide stub, show short error text inside the cam-wrap
+    var e=document.getElementById('kycCamError'),s=document.getElementById('kycCamStub');
+    if(s) s.style.display='none';
+    if(e) e.style.display='block';
+    // Show the full fallback panel below the cam-wrap
+    var fb=document.getElementById('kycCamFallback');
+    if(fb) fb.classList.add('visible');
+    // Update the phone label
+    var pl=document.getElementById('kycCamWaPhoneLabel');
+    if(pl) pl.textContent = KYC.phone ? '+91 '+KYC.phone : 'your registered number';
+  }
+  function capturePhoto(){
+    var v=document.getElementById('kycVideo'),c=document.getElementById('kycCanvas'),sn=document.getElementById('kycSnapshot');
+    if(!v||!c||!sn) return;
+    c.width=v.videoWidth||640; c.height=v.videoHeight||480; c.getContext('2d').drawImage(v,0,0);
+    KYC.photoDataUrl=c.toDataURL('image/jpeg',0.88); sn.src=KYC.photoDataUrl; sn.style.display='block'; v.style.display='none'; stopCam();
+    var ov=document.getElementById('kycOvalOverlay'),pb=document.getElementById('kycPhotoBadge'),bc=document.getElementById('kycBeforeCapture'),ac=document.getElementById('kycAfterCapture'),tg=document.getElementById('kycTipsGrid'),cw=document.getElementById('kycCamWrap'),t=document.getElementById('step8Title'),b=document.getElementById('step8Body');
+    if(ov) ov.style.display='none'; if(pb) pb.style.display='flex'; if(cw) cw.classList.add('has-photo'); if(bc) bc.style.display='none'; if(ac) ac.style.display='block'; if(tg) tg.style.display='none'; if(t) t.textContent='Face captured!'; if(b) b.textContent='Selfie saved. Click Submit to complete your KYC.';
+  }
+
+  /* ══════════════════════════════════════
+     WHATSAPP LINK
+  ══════════════════════════════════════ */
+  function buildWaLink(){
+    var wp=document.getElementById('kycWaPhone'); var phone=(wp&&wp.value)||KYC.phone; var fn=KYC.name.split(' ')[0]||'Investor';
+    var msg=encodeURIComponent('Hi '+fn+'! 🎉 Your MF Bharat KYC is complete!\n\nDownload the app:\n\n📱 Android:\nhttps://play.google.com/store/apps/details?id=com.mfbharat\n\n🍎 iPhone:\nhttps://apps.apple.com/app/mfbharat\n\nStart SIP from ₹100. SEBI Registered 🇮🇳');
+    return 'https://wa.me/91'+phone.replace(/\D/g,'')+('?text='+msg);
+  }
+
+  /* ══════════════════════════════════════
+     VALIDATION
+  ══════════════════════════════════════ */
+  var PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+  function isPanValid(){ return PAN_RE.test(KYC.pan); }
+
+  function setFieldError(fieldId, errorId, hasError){
+    var f = document.getElementById(fieldId);
+    var e = document.getElementById(errorId);
+    if(f){
+      var inp = f.tagName === 'INPUT' || f.tagName === 'SELECT' ? f : f.querySelector('input,select');
+      if(inp){ if(hasError) inp.classList.add('kyc-input-error'); else inp.classList.remove('kyc-input-error'); }
+    }
+    if(e){ if(hasError) e.classList.add('visible'); else e.classList.remove('visible'); }
+  }
+
+  function showFormError(id, show){
+    var el = document.getElementById(id);
+    if(el){ if(show) el.classList.add('visible'); else el.classList.remove('visible'); }
+  }
+
+  function validateStep1(){ var ok=KYC.phone.length===10&&KYC.email.includes('@')&&KYC.email.includes('.'); var btn=document.getElementById('kycStep1Cta'); if(btn){btn.style.opacity=ok?'1':'0.4';btn.disabled=!ok;} }
+  function validateStep3(){
+    var panOk = isPanValid();
+    var ok = KYC.name && panOk && KYC.dobD && KYC.dobM && KYC.dobY.length===4 && KYC.income && KYC.hasConsent;
+    var btn = document.getElementById('kycStep3PanCta');
+    if(btn){btn.style.opacity=ok?'1':'0.4';btn.disabled=!ok;}
+    // Show PAN inline error only if PAN has been touched (length > 0) and is invalid
+    if(KYC.pan.length > 0 && !panOk){
+      setFieldError('kycPanField','kycPanError',true);
+    } else {
+      setFieldError('kycPanField','kycPanError',false);
+    }
+  }
+  function on(id,ev,fn){ var el=document.getElementById(id); if(el) el.addEventListener(ev,fn); }
+
+  /* ── Camera WhatsApp resume link ── */
+  function buildCamWaLink(){
+    var phone = KYC.phone || '';
+    var pageUrl = window.location.href.split('?')[0];
+    var msg = encodeURIComponent('Hi! Here is your link to complete face verification for MF Bharat KYC: ' + pageUrl);
+    return 'https://wa.me/91' + phone.replace(/\D/g,'') + '?text=' + msg;
+  }
+
+  /* ══════════════════════════════════════
+     THEME
+  ══════════════════════════════════════ */
+  function applyTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('kycTheme', theme);
+    try {
+      var p = new URLSearchParams(window.location.search);
+      p.set('theme', theme);
+      if(KYC.step) p.set('step', KYC.step);
+      history.replaceState(history.state, '', window.location.pathname + '?' + p.toString());
+    } catch(e){}
+    var isDark = theme==='dark';
+    var icon  = document.getElementById('kycSbThemeIcon');
+    var label = document.getElementById('kycSbThemeLabel');
+    var mob   = document.getElementById('kycThemeMob');
+    if(icon)  icon.textContent  = isDark ? '☀️' : '🌙';
+    if(label) label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    if(mob)   mob.textContent   = isDark ? '☀️' : '🌙';
+  }
+  function toggleTheme(){ applyTheme(document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark'); }
+
+  /* ── Init theme — URL param > localStorage > system pref ── */
+  (function(){
+    var urlTheme = new URLSearchParams(window.location.search).get('theme');
+    var saved    = localStorage.getItem('kycTheme');
+    var pref     = (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    var t = (urlTheme==='light'||urlTheme==='dark') ? urlTheme : (saved || pref);
+    applyTheme(t);
+  })();
+
+  /* ── Mobile: show pct instead of progress bar ── */
+  (function(){
+    function checkMob(){
+      var mob = window.innerWidth <= 768;
+      var bar = document.getElementById('kycTopFill');
+      var pct = document.getElementById('kycTopPct');
+      var mp  = document.getElementById('kycMobPct');
+      if(bar) bar.parentElement.parentElement.style.display = mob ? 'none' : 'flex';
+      if(pct) pct.style.display = mob ? 'none' : '';
+      if(mp)  mp.style.display  = mob ? 'inline' : 'none';
+    }
+    checkMob();
+    window.addEventListener('resize', checkMob);
+  })();
+
+  /* ══════════════════════════════════════
+     EXIT WARNING HELPERS
+  ══════════════════════════════════════ */
+  function tryExit(){
+    // No warning on step 1 — no meaningful data entered yet
+    if(KYC.step <= 1){
+      window.location.href = 'index.html';
+      return;
+    }
+    var overlay = document.getElementById('kycExitDialog');
+    if(overlay) overlay.classList.add('visible');
+  }
+
+  /* ══════════════════════════════════════
+     DOM READY
+  ══════════════════════════════════════ */
+  document.addEventListener('DOMContentLoaded', function(){
+    buildSidebar();
+    buildMobStepper();
+
+    // ── URL-param routing ──────────────────────────────────
+    var urlParams  = new URLSearchParams(window.location.search);
+    var urlStep    = parseInt(urlParams.get('step')) || 0;
+    var sessionData = loadSession();
+
+    if(urlStep >= 1 && urlStep <= 8){
+      // Deep-link: jump straight to the requested step
+      if(sessionData && sessionData.step >= urlStep){
+        restoreSession(sessionData);   // restores fields, calls showStep(…,false)
+        showStep(urlStep, false);       // honour the URL step specifically
+      } else {
+        showStep(urlStep, false);
+      }
+      if(urlStep === 1) checkPrefill();
+    } else if(sessionData && sessionData.step > 1){
+      restoreSession(sessionData);
+    } else {
+      showStep(1, false);
+      checkPrefill();
+    }
+
+    // ── Browser back / forward ─────────────────────────────
+    window.addEventListener('popstate', function(e){
+      var s = (e.state && e.state.step) ? e.state.step : 1;
+      s = Math.max(1, Math.min(8, s));
+      KYC.step = s;
+      document.querySelectorAll('.kyc-step').forEach(function(el){ el.classList.remove('active'); });
+      var t = document.querySelector('[data-step="'+s+'"]');
+      if(t) t.classList.add('active');
+      updateSidebar(s);
+      if(s===4) runVerify();
+      if(s===7){ resetCam(); startCam(); }
+      if(s!==7) stopCam();
+      document.title = STEP_TITLES[s] || 'Complete KYC — MF Bharat';
+      var md = document.querySelector('meta[name="description"]');
+      if(md && STEP_DESCS[s]) md.setAttribute('content', STEP_DESCS[s]);
+      var content = document.querySelector('.kyc-content');
+      if(content) content.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    initOtp('.kyc-p-otp');
+    initOtp('.kyc-e-otp');
+
+    on('kycThemeToggle', 'click', toggleTheme);
+    on('kycThemeMob',    'click', toggleTheme);
+
+    /* ── Exit dialog ── */
+    on('kycSbExit',    'click', tryExit);
+    on('kycMobExit',   'click', tryExit);
+    on('kycExitCancel','click', function(){
+      var overlay = document.getElementById('kycExitDialog');
+      if(overlay) overlay.classList.remove('visible');
+    });
+    on('kycExitConfirm','click', function(){
+      clearSession();
+      window.location.href = 'index.html';
+    });
+    // Close dialog on overlay click
+    var overlay = document.getElementById('kycExitDialog');
+    if(overlay) overlay.addEventListener('click', function(e){
+      if(e.target === overlay) overlay.classList.remove('visible');
+    });
+
+    /* ── Session banner ── */
+    on('kycStartFresh','click',function(){
+      clearSession();
+      var banner = document.getElementById('kycSessionBanner');
+      if(banner) banner.style.display = 'none';
+      // Reset all fields
+      KYC = {step:1,phone:'',email:'',name:'',pan:'',dobD:'',dobM:'',dobY:'',income:'',isResident:false,hasConsent:false,bankLinked:false,photoDataUrl:null};
+      ['kycPhone','kycEmail','kycName','kycPan','kycDobD','kycDobM','kycDobY'].forEach(function(id){
+        var el = document.getElementById(id); if(el) el.value = '';
+      });
+      var ic = document.getElementById('kycIncome'); if(ic) ic.value = '';
+      var res = document.getElementById('kycResident'); if(res) res.checked = false;
+      var con = document.getElementById('kycConsent'); if(con) con.checked = false;
+      checkPrefill();
+      showStep(1);
+      validateStep1();
+    });
+
+    /* ── Step 1 ── */
+    on('kycPhone','input',function(e){
+      KYC.phone=e.target.value.replace(/\D/g,'').slice(0,10); e.target.value=KYC.phone;
+      var m=document.getElementById('kycPhoneMask'); if(m&&KYC.phone.length>=5) m.textContent='Sent to +91 '+KYC.phone.slice(0,2)+'·····'+KYC.phone.slice(-3);
+      validateStep1();
+    });
+    on('kycEmail','input',function(e){
+      KYC.email=e.target.value;
+      var parts=KYC.email.split('@'); var m=document.getElementById('kycEmailMask'); if(m&&parts[1]) m.textContent='Sent to '+parts[0].slice(0,2)+'·····@'+parts[1];
+      validateStep1();
+    });
+    on('kycStep1Cta','click',function(){
+      if(!this.disabled){
+        saveSession();
+        showStep(2);
+        // Start both resend timers when OTP is sent
+        startResendTimer('kycResendPhone','phone');
+        startResendTimer('kycResendEmail','email');
+      }
+    });
+
+    /* ── Step 2 — OTP resend ── */
+    on('kycResendPhone','click',function(){
+      if(!this.disabled) startResendTimer('kycResendPhone','phone');
+    });
+    on('kycResendEmail','click',function(){
+      if(!this.disabled) startResendTimer('kycResendEmail','email');
+    });
+    on('kycStep2Cta','click',function(){
+      // Validate both OTPs are fully filled (6 digits each)
+      var pOtps = document.querySelectorAll('.kyc-p-otp');
+      var eOtps = document.querySelectorAll('.kyc-e-otp');
+      var pFilled = Array.from(pOtps).every(function(i){ return i.value.trim() !== ''; });
+      var eFilled = Array.from(eOtps).every(function(i){ return i.value.trim() !== ''; });
+      var errEl = document.getElementById('kycOtpError');
+      if(!pFilled || !eFilled){
+        if(errEl) errEl.classList.add('visible');
+        // Highlight the empty inputs
+        pOtps.forEach(function(i){ if(!i.value.trim()) i.classList.add('kyc-input-error'); });
+        eOtps.forEach(function(i){ if(!i.value.trim()) i.classList.add('kyc-input-error'); });
+        return;
+      }
+      if(errEl) errEl.classList.remove('visible');
+      saveSession();
+      showStep(3);
+    });
+    on('kycStep2Back','click',function(){ showStep(1); });
+
+    /* ── Step 3 (PAN form) ── */
+    on('kycName','input',function(e){ KYC.name=e.target.value; saveSession(); validateStep3(); });
+    on('kycPan','input',function(e){ KYC.pan=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10); e.target.value=KYC.pan; saveSession(); validateStep3(); });
+    on('kycDobD','input',function(e){ KYC.dobD=e.target.value.replace(/\D/g,'').slice(0,2); e.target.value=KYC.dobD; saveSession(); validateStep3(); });
+    on('kycDobM','input',function(e){ KYC.dobM=e.target.value.replace(/\D/g,'').slice(0,2); e.target.value=KYC.dobM; saveSession(); validateStep3(); });
+    on('kycDobY','input',function(e){ KYC.dobY=e.target.value.replace(/\D/g,'').slice(0,4); e.target.value=KYC.dobY; saveSession(); validateStep3(); });
+    on('kycIncome','change',function(e){ KYC.income=e.target.value; saveSession(); validateStep3(); });
+    on('kycResident','change',function(e){ KYC.isResident=e.target.checked; });
+    on('kycConsent','change',function(e){ KYC.hasConsent=e.target.checked; validateStep3(); });
+    on('kycStep3PanCta','click',function(){
+      if(this.disabled) return;
+      // Double-check PAN format before running the verification animation
+      if(!isPanValid()){
+        setFieldError('kycPanField','kycPanError',true);
+        showFormError('kycPanFormError',true);
+        return;
+      }
+      // Check required fields and highlight empty ones
+      var required = [
+        {id:'kycName',  errTxt:'Name is required'},
+        {id:'kycDobD',  errTxt:'Day is required'},
+        {id:'kycDobM',  errTxt:'Month is required'},
+        {id:'kycDobY',  errTxt:'Year is required'}
+      ];
+      var anyEmpty = false;
+      required.forEach(function(r){
+        var el = document.getElementById(r.id);
+        if(el && !el.value.trim()){ el.classList.add('kyc-input-error'); anyEmpty = true; }
+        else if(el) el.classList.remove('kyc-input-error');
+      });
+      if(anyEmpty){ showFormError('kycPanFormError',true); return; }
+      showFormError('kycPanFormError',false);
+      saveSession();
+      showStep(4);
+    });
+    on('kycStep3PanBack','click',function(){ showStep(2); });
+
+    /* ── Step 4 (Verify) ── */
+    on('kycVerifyCta','click',function(){ saveSession(); showStep(5); });
+
+    /* ── Step 5 (Bank) ── */
+    on('kycBankLinkBtn','click',function(){
+      KYC.bankLinked=true; this.style.display='none';
+      showFormError('kycBankError',false);
+      var bt=document.getElementById('kycBankTick'),bc=document.getElementById('kycBankConfirmBar'),bcard=document.getElementById('kycBankCard'),bcont=document.getElementById('kycBankContinueBtn');
+      if(bt) bt.style.display='block'; if(bc) bc.style.display='block'; if(bcard) bcard.classList.add('success'); if(bcont) bcont.style.display='block';
+    });
+    on('kycBankContinueBtn','click',function(){
+      if(!KYC.bankLinked){ showFormError('kycBankError',true); return; }
+      showFormError('kycBankError',false);
+      saveSession(); showStep(6);
+    });
+    on('kycStep5Back','click',function(){ showStep(4); });
+
+    // Manual bank toggle
+    on('kycManualBankToggle','click',function(){
+      var form = document.getElementById('kycManualBankForm');
+      var bankCard = document.getElementById('kycBankCard');
+      var bankLinkBtn = document.getElementById('kycBankLinkBtn');
+      if(form){
+        var visible = form.classList.toggle('visible');
+        this.textContent = visible ? '← Back to auto-detected bank' : 'This isn\'t my bank — enter manually';
+        if(bankCard) bankCard.style.display = visible ? 'none' : '';
+        if(bankLinkBtn) bankLinkBtn.style.display = visible ? 'none' : '';
+      }
+    });
+    on('kycManualBankSubmit','click',function(){
+      var accNo = document.getElementById('kycManualAccNo');
+      var ifsc  = document.getElementById('kycManualIfsc');
+      if(!accNo || !accNo.value.trim() || !ifsc || ifsc.value.trim().length < 11){
+        alert('Please enter a valid account number and 11-character IFSC code.');
+        return;
+      }
+      KYC.bankLinked = true;
+      var bcont = document.getElementById('kycBankContinueBtn');
+      if(bcont){ bcont.style.display='block'; }
+      this.textContent = '✓ Bank details saved';
+      this.disabled = true;
+      this.style.opacity = '0.6';
+      // Hide the manual form toggle message
+      var toggle = document.getElementById('kycManualBankToggle');
+      if(toggle) toggle.style.display = 'none';
+    });
+
+    /* ── Step 6 (Nominee) ── */
+    on('kycStep6NomCta','click',function(){ saveSession(); showStep(7); });
+    on('kycStep6Back','click',function(){ showStep(5); });
+
+    // Opt-out flow
+    on('kycStep6OptOut','click',function(){
+      var confirm = document.getElementById('kycOptoutConfirm');
+      if(confirm) confirm.classList.toggle('visible');
+    });
+    on('kycOptoutCheck','change',function(){
+      var btn = document.getElementById('kycOptoutProceed');
+      if(btn){ btn.disabled = !this.checked; btn.style.opacity = this.checked ? '1' : '0.4'; }
+    });
+    on('kycOptoutProceed','click',function(){
+      if(!this.disabled){ saveSession(); showStep(7); }
+    });
+
+    /* ── Step 7 (Face) ── */
+    on('kycCaptureBtn','click',capturePhoto);
+    on('kycRetakeBtn','click',function(){ resetCam(); startCam(); });
+    on('kycSubmitKyc','click',function(){ showStep(8); });
+    on('kycStep7Back','click',function(){ showStep(6); });
+
+    // Camera fallback: WhatsApp link
+    on('kycCamWaBtn','click',function(){
+      window.open(buildCamWaLink(),'_blank');
+      this.textContent='✓ Link sent — check WhatsApp';
+      this.disabled=true; this.style.opacity='0.6';
+    });
+    // Camera fallback: skip face & go to success
+    on('kycSkipFaceBtn','click',function(){ saveSession(); showStep(8); });
+    // Desktop alt links
+    on('kycCamAltWa','click',function(){
+      window.open(buildCamWaLink(),'_blank');
+      this.textContent='✓ Link sent';
+    });
+    on('kycCamAltSkip','click',function(){ saveSession(); showStep(8); });
+
+    /* ── Step 8 (Success) ── */
+    on('kycWaCta','click',function(){ window.open(buildWaLink(),'_blank'); this.textContent='✓ Sent! Check WhatsApp'; this.disabled=true; this.style.opacity='0.6'; });
+
+    /* ── Validate step 3 on load (in case restored) ── */
+    validateStep3();
+    validateStep1();
+  });
+})();
+</script>
+
+<!-- ── Floating CTA Pill ── -->
+<div class="kyc-float-pill">
+  <span class="kyc-float-pill-text">Har Ghar Mutual Fund</span>
+  <a href="kyc.html" class="kyc-float-pill-btn">Get App — Free</a>
+</div>
+
+</body>
+</html>

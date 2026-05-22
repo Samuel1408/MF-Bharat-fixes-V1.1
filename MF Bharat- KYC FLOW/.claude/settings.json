@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/sahil/Desktop/MF%20BHARAT%203.1//**)",
+      "Read(//c/Users/sahil/Desktop/MF%20BHARAT%203.1/**)",
+      "Read(//c/Users/sahil/Desktop/MF BHARAT 3.1/**)",
+      "Bash(grep -c 'MF Bharat.png' *.html)",
+      "Read(//c/Users/sahil/Desktop/**)",
+      "Bash(perl -0777 -i -pe 's|\\(<div class=\"\"\"\"footer-brand\"\"\"\">\\\\n\\\\s*<a href=\"\"\"\"index\\\\.html\"\"\"\" class=\"\"\"\"nav-logo mag-btn\"\"\"\">\\\\n\\\\s*\\)<div class=\"\"\"\"logo-mark\"\"\"\">.*?</div>\\\\n\\\\s*<span class=\"\"\"\"logo-text\"\"\"\">MF Bharat</span>|$1<img src=\"\"\"\"MF Bharat.png\"\"\"\" alt=\"\"\"\"MF Bharat\"\"\"\" style=\"\"\"\"height:40px;width:auto;object-fit:contain;\"\"\"\">|sg' *.html)",
+      "Bash(grep -l 'MF Bharat.png' *.html)",
+      "Bash(python3 -c ':*)",
+      "Bash(node -e ':*)",
+      "Bash(node --check \"c:/Users/sahil/Desktop/MF BHARAT 3.3 Update/main.js\")",
+      "Bash(node -e \"try { require\\('fs'\\).readFileSync\\('c:/Users/sahil/Desktop/MF BHARAT 3.3 Update/main.js', 'utf8'\\); console.log\\('file ok'\\); } catch\\(e\\) { console.error\\(e.message\\); }\")",
+      "Bash(grep -h \"main.js\" \"c:/Users/sahil/Desktop/MF BHARAT 3.3 Update/\"*.html)",
+      "Bash(node --check \"c:/Users/sahil/Desktop/MF BHARAT 3.3 Update/_test.js\")",
+      "Bash(grep -h \"styles.css\" \"c:/Users/sahil/Desktop/MF BHARAT 3.3 Update/\"*.html)",
+      "Bash(node --check main.js)",
+      "Bash(grep -l \"toolsSheet\\\\|tools-sheet\" *.html)",
+      "Bash(grep -l \"toolsNavBtn\" *.html)",
+      "Bash(grep -l \"viewport\" *.html)",
+      "Bash(sort -t: -k3 -n)",
+      "Bash(grep -l \"fab-stack\" *.html)",
+      "Bash(grep -n \"id=\\\\\"rngExtra\\\\\"\" *.html)",
+      "Bash(xargs sed:*)",
+      "Bash(grep -l \"Plus.Jakarta.Sans\" *.html)",
+      "Bash(node apply_all_fixes.js)",
+      "Bash(node fix_num_inputs.js)",
+      "Bash(gh run:*)",
+      "Bash(vercel --version)",
+      "Bash(npx vercel:*)",
+      "Bash(node fix_scheme.js)",
+      "Bash(node fix_rupee.js)",
+      "Bash(node fix_final.js)",
+      "Bash(grep -h \"<title>\" \"c:\\\\Users\\\\sahil\\\\Desktop\\\\MF Bharat V3\"/*.html)",
+      "Bash(node fix_titles.js)",
+      "Bash(python -c ':*)",
+      "Bash(where node:*)"
+    ]
+  }
+}
